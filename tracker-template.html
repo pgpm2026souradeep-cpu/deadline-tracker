@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deadline Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --fg: #1c1917;
+    --fg-muted: #78716c;
+    --accent: #dc2626;
+    --accent-warm: #ea580c;
+    --green: #16a34a;
+    --blue: #2563eb;
+    --amber: #d97706;
+    --border: #e7e5e4;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1a1a1a;
+      --surface: #262626;
+      --fg: #e7e5e4;
+      --fg-muted: #a8a29e;
+      --accent: #ef4444;
+      --accent-warm: #f97316;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --amber: #fbbf24;
+      --border: #3a3a3a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1a1a1a;
+    --surface: #262626;
+    --fg: #e7e5e4;
+    --fg-muted: #a8a29e;
+    --accent: #ef4444;
+    --accent-warm: #f97316;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --amber: #fbbf24;
+    --border: #3a3a3a;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    padding-inline: 20px;
+    padding-block: 0;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .header {
+    padding-block: 28px 20px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+  }
+  .header .subtitle {
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  .section { margin-bottom: 28px; }
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--fg-muted);
+    margin-bottom: 10px;
+  }
+  .section-label .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-red { background: var(--accent); }
+  .dot-amber { background: var(--amber); }
+  .dot-blue { background: var(--blue); }
+  .dot-green { background: var(--green); }
+  .dot-gray { background: var(--fg-muted); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    border-left: 3px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 16px;
+    align-items: start;
+  }
+  .card.urgent { border-left-color: var(--accent); }
+  .card.warning { border-left-color: var(--amber); }
+  .card.upcoming { border-left-color: var(--blue); }
+  .card.passed { border-left-color: var(--fg-muted); opacity: 0.65; }
+
+  .card-title {
+    font-weight: 600;
+    font-size: 0.92rem;
+    line-height: 1.35;
+  }
+  .card-meta {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+  }
+  .card-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    align-self: center;
+  }
+  .badge-urgent { background: var(--accent); color: #fff; }
+  .badge-action { background: var(--amber); color: #000; }
+  .badge-passed { background: var(--border); color: var(--fg-muted); }
+  .badge-upcoming { background: color-mix(in srgb, var(--blue) 15%, transparent); color: var(--blue); }
+
+  .action-note {
+    grid-column: 1 / -1;
+    font-size: 0.8rem;
+    color: var(--accent-warm);
+    font-weight: 500;
+    padding-top: 4px;
+  }
+
+  .summary-box {
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 28px;
+  }
+  .summary-box h2 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+    color: var(--accent);
+  }
+  .summary-box ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  .labels-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 28px;
+  }
+  .labels-box h2 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  .label-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    padding: 4px 0;
+  }
+  .label-chip {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .label-chip.red { background: #fb4c2f; }
+  .label-chip.blue { background: #4a86e8; }
+  .label-chip.green { background: #16a765; }
+  .label-chip.gray { background: #666; }
+  .label-chip.purple { background: #a479e2; }
+  .label-chip.orange { background: #ff8a00; }
+  .label-chip.teal { background: #2da2a8; }
+
+  .timestamp { font-family: var(--font-mono); font-size: 0.75rem; }
+
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+    padding-bottom: 24px;
+  }
+
+  @media (max-width: 500px) {
+    .card { grid-template-columns: 1fr; }
+    .badge { justify-self: start; }
+  }
+</style>
+</head><body>
+<div class="header"><h1>Deadline Tracker</h1><p class="subtitle">Sample data</p></div>
+<div class="summary-box"><h2>Attention needed</h2><ul><li><strong>Sample item:</strong> anything due in the next 48 hours.</li></ul></div>
+<div class="section"><div class="section-label"><span class="dot dot-blue"></span> Upcoming</div>
+  <div class="card urgent">
+    <div class="card-title">Sample application</div>
+    <span class="badge badge-urgent">Due today</span>
+    <div class="action-note">Apply on the portal.</div>
+    <div class="card-meta"><span class="timestamp">1 Jan, 5:00 PM</span><span>Portal</span></div>
+  </div>
+  <div class="card warning">
+    <div class="card-title">Sample assignment</div>
+    <span class="badge badge-action">Due soon</span>
+    <div class="action-note">Upload the report.</div>
+    <div class="card-meta"><span class="timestamp">3 Jan, 11:00 PM</span><span>LMS</span></div>
+  </div>
+  <div class="card upcoming">
+    <div class="card-title">Sample exam</div>
+    <span class="badge badge-upcoming">Scheduled</span>
+    <div class="action-note">Open book.</div>
+    <div class="card-meta"><span class="timestamp">10 Jan, 2:00 PM</span><span>On campus</span></div>
+  </div>
+</div>
+<div class="section"><div class="section-label"><span class="dot dot-gray"></span> Recently passed</div>
+  <div class="card passed">
+    <div class="card-title">Sample quiz</div>
+    <span class="badge badge-passed">Done</span>
+    <div class="action-note"></div>
+    <div class="card-meta"><span class="timestamp">28 Dec</span><span>LMS</span></div>
+  </div>
+</div>
+</body></html>
